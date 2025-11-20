@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Completa de Parâmetros de Fresamento</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .input-field {
+            flex: 1 1 calc(50% - 30px);
+            min-width: 250px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .results {
+            margin-top: 30px;
+            padding: 15px;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            background-color: #e9f7ff;
+        }
+        .results h2 {
+            color: #0056b3;
+            margin-top: 0;
+            border-bottom: 1px solid #007bff;
+            padding-bottom: 5px;
+        }
+        .result-item {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .result-item strong {
+            display: inline-block;
+            width: 150px;
+        }
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora Completa de Parâmetros de Fresamento</h1>
+
+    <div class="input-group">
+        <div class="section-title">Dados da Ferramenta e Material</div>
+        <div class="input-field">
+            <label for="diametro">Diâmetro da Ferramenta (D) [mm]:</label>
+            <input type="number" id="diametro" value="10" min="0.1">
+        </div>
+        <div class="input-field">
+            <label for="numDentes">Número de Dentes (Z):</label>
+            <input type="number" id="numDentes" value="4" min="1" step="1">
+        </div>
+        <div class="input-field">
+            <label for="vc">Velocidade de Corte (Vc) [m/min]:</label>
+            <input type="number" id="vc" value="150" min="1">
+        </div>
+        <div class="input-field">
+            <label for="fz">Avanço por Dente (fz) [mm/dente]:</label>
+            <input type="number" id="fz" value="0.1" min="0.001">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">Dados da Usinagem</div>
+        <div class="input-field">
+            <label for="comprimento">Comprimento de Usinagem (L) [mm]:</label>
+            <input type="number" id="comprimento" value="100" min="1">
+        </div>
+        <div class="input-field">
+            <label for="ap">Profundidade de Corte (ap) [mm]:</label>
+            <input type="number" id="ap" value="5" min="0.1">
+        </div>
+        <div class="input-field">
+            <label for="ae">Largura de Corte (ae) [mm]:</label>
+            <input type="number" id="ae" value="10" min="0.1">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">Dados para Potência e Torque</div>
+        <div class="input-field">
+            <label for="kc">Força Específica de Corte (kc) [N/mm²]:</label>
+            <input type="number" id="kc" value="1500" min="1">
+            <small>Ex: Aço Carbono ~1500-2500, Alumínio ~500-1000</small>
+        </div>
+        <div class="input-field">
+            <label for="eficiencia">Eficiência da Máquina (η):</label>
+            <input type="number" id="eficiencia" value="0.8" min="0.1" max="1" step="0.01">
+            <small>Ex: 0.8 (80%) para máquinas mais antigas, 0.9 (90%) para novas</small>
+        </div>
+    </div>
+
+    <button onclick="calcularParametros()">Calcular Parâmetros</button>
+
+    <div class="results">
+        <h2>Resultados do Cálculo</h2>
+        <div class="result-item"><strong>Rotação (RPM):</strong> <span id="rpm"></span></div>
+        <div class="result-item"><strong>Avanço por Volta (F):</strong> <span id="avancoVolta"></span></div>
+        <div class="result-item"><strong>Avanço da Mesa (Vf):</strong> <span id="avancoMesa"></span></div>
+        <div class="result-item"><strong>Tempo de Usinagem (Tm):</strong> <span id="tempoUsinagem"></span></div>
+        <div class="result-item"><strong>Volume de Cavaco (Q):</strong> <span id="volumeCavaco"></span></div>
+        <div class="result-item"><strong>Potência de Corte (Pc):</strong> <span id="potenciaCorte"></span></div>
+        <div class="result-item"><strong>Potência Requerida (Pr):</strong> <span id="potenciaRequerida"></span></div>
+        <div class="result-item"><strong>Torque de Corte (Mc):</strong> <span id="torqueCorte"></span></div>
+    </div>
+</div>
+
+<script>
+    function calcularParametros() {
+        // 1. Coleta de Dados
+        const D = parseFloat(document.getElementById('diametro').value); // Diâmetro [mm]
+        const Z = parseInt(document.getElementById('numDentes').value); // Número de Dentes
+        const Vc = parseFloat(document.getElementById('vc').value); // Velocidade de Corte [m/min]
+        const fz = parseFloat(document.getElementById('fz').value); // Avanço por Dente [mm/dente]
+        const L = parseFloat(document.getElementById('comprimento').value); // Comprimento de Usinagem [mm]
+        const ap = parseFloat(document.getElementById('ap').value); // Profundidade de Corte [mm]
+        const ae = parseFloat(document.getElementById('ae').value); // Largura de Corte [mm]
+        const kc = parseFloat(document.getElementById('kc').value); // Força Específica de Corte [N/mm²]
+        const eficiencia = parseFloat(document.getElementById('eficiencia').value); // Eficiência da Máquina (η)
+
+        // Validação básica
+        if (isNaN(D) || isNaN(Z) || isNaN(Vc) || isNaN(fz) || isNaN(L) || isNaN(ap) || isNaN(ae) || isNaN(kc) || isNaN(eficiencia) || D <= 0 || Z <= 0 || Vc <= 0 || fz <= 0 || L <= 0 || ap <= 0 || ae <= 0 || kc <= 0 || eficiencia <= 0 || eficiencia > 1) {
+            alert("Por favor, insira valores válidos e positivos em todos os campos. A eficiência deve estar entre 0 e 1.");
+            return;
+        }
+
+        // 2. Cálculos de Velocidade e Avanço
+        
+        // Rotação (RPM)
+        // RPM = (Vc * 1000) / (π * D)
+        const RPM = (Vc * 1000) / (Math.PI * D);
+
+        // Avanço por Volta (F)
+        // F = fz * Z
+        const F = fz * Z;
+
+        // Avanço da Mesa (Vf)
+        // Vf = F * RPM = fz * Z * RPM [mm/min]
+        const Vf = F * RPM;
+
+        // 3. Cálculos de Produtividade
+        
+        // Volume de Cavaco (Q)
+        // Q = ae * ap * Vf / 1000 [cm³/min]
+        // O cálculo é (ae * ap * Vf) [mm³/min]. Dividindo por 1000 para [cm³/min]
+        const Q = (ae * ap * Vf) / 1000;
+
+        // Tempo de Usinagem (Tm)
+        // Tm = L / Vf [min]
+        const Tm = L / Vf;
+
+        // 4. Cálculos de Potência e Torque
+        
+        // Potência de Corte (Pc)
+        // Pc = (kc * Q) / 60000 [kW]
+        // Onde Q está em mm³/min (ae * ap * Vf) e kc em N/mm².
+        // Pc = (kc * ae * ap * Vf) / 60000000 [kW]
+        // Usando Q em cm³/min: Pc = (kc * Q) / 60000 [kW]
+        const Pc = (kc * Q) / 60000;
+
+        // Potência Requerida (Pr)
+        // Pr = Pc / η [kW]
+        const Pr = Pc / eficiencia;
+
+        // Torque de Corte (Mc)
+        // Mc = (Pc * 9550) / RPM [Nm]
+        const Mc = (Pc * 9550) / RPM;
+
+
+        // 5. Exibição dos Resultados
+        document.getElementById('rpm').textContent = RPM.toFixed(2) + ' rpm';
+        document.getElementById('avancoVolta').textContent = F.toFixed(3) + ' mm/volta';
+        document.getElementById('avancoMesa').textContent = Vf.toFixed(1) + ' mm/min';
+        document.getElementById('tempoUsinagem').textContent = Tm.toFixed(2) + ' min';
+        document.getElementById('volumeCavaco').textContent = Q.toFixed(2) + ' cm³/min';
+        document.getElementById('potenciaCorte').textContent = Pc.toFixed(2) + ' kW';
+        document.getElementById('potenciaRequerida').textContent = Pr.toFixed(2) + ' kW';
+        document.getElementById('torqueCorte').textContent = Mc.toFixed(2) + ' Nm';
+    }
+
+    // Executa o cálculo inicial com os valores padrão
+    window.onload = calcularParametros;
+</script>
+
+</body>
+</html>
